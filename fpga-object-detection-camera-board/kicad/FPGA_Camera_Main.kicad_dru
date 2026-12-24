@@ -1,0 +1,9 @@
+(version 1)
+
+# FPGA 50 ohm single traces: 100 MHz clock and startup flash.
+# Outer layers use the 0.15 mm default. Inner layers need 0.18 mm for 50 ohm.
+# Based on the stackup entered in Board Setup. Recalculate if those thicknesses change.
+(rule "FPGA 50 ohm inner layers"
+    (layer inner)
+    (condition "A.NetName == '*CLK100*' || A.NetName == '*QSPI_*'")
+    (constraint track_width (opt 0.18mm)))

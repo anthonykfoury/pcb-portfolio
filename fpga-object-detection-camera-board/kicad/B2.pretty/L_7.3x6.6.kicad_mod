@@ -1,0 +1,8 @@
+(footprint "L_7.3x6.6" (version 20241229) (generator "board2") (layer "F.Cu") (descr "MMPC0604 recommended pattern L8.4 G2.5 H3.5") (attr smd)
+(property "Reference" "REF**" (at 0 -4.4 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))
+(property "Value" "L_7.3x6.6" (at 0 4.4 0) (layer "F.Fab") (effects (font (size 0.6 0.6) (thickness 0.1))))
+(fp_rect (start -3.65 -3.3) (end 3.65 3.3) (stroke (width 0.1) (type solid)) (fill no) (layer "F.Fab"))
+(pad "1" smd roundrect (at -2.725 0) (size 2.95 3.5) (layers "F.Cu" "F.Mask" "F.Paste") (roundrect_rratio 0.0169492))
+(pad "2" smd roundrect (at 2.725 0) (size 2.95 3.5) (layers "F.Cu" "F.Mask" "F.Paste") (roundrect_rratio 0.0169492))
+(fp_rect (start -4.45 -3.55) (end 4.45 3.55) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))
+(fp_circle (center -4.65 0) (end -4.55 0) (stroke (width 0.2) (type solid)) (fill yes) (layer "F.SilkS")))

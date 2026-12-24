@@ -1,0 +1,333 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "4171f7b9-6689-56e7-a4da-7bb15163d561")
+	(paper "A3")
+	(title_block
+		(title "FPGA camera main board")
+		(rev "A")
+	)
+	(lib_symbols)
+	(sheet
+		(at 30 180)
+		(size 90 40)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "0262d7b8-7613-569f-8353-8ea2d4d78c75")
+		(property "Sheetname" "7_CameraLink"
+			(at 30 179 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "7_CameraLink.kicad_sch"
+			(at 30 221 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.5 1.5)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "FPGA_Camera_Main"
+				(path "/4171f7b9-6689-56e7-a4da-7bb15163d561"
+					(page "8")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 30 40)
+		(size 90 40)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "2ac94b7e-47ee-54fd-89d2-9d7d31ba586c")
+		(property "Sheetname" "1_Power"
+			(at 30 39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "1_Power.kicad_sch"
+			(at 30 81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.5 1.5)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "FPGA_Camera_Main"
+				(path "/4171f7b9-6689-56e7-a4da-7bb15163d561"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 270 40)
+		(size 90 40)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "3cc9f3e1-6d98-5ff1-8a5f-e49bb4a02919")
+		(property "Sheetname" "3_Processor"
+			(at 270 39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "3_Processor.kicad_sch"
+			(at 270 81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.5 1.5)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "FPGA_Camera_Main"
+				(path "/4171f7b9-6689-56e7-a4da-7bb15163d561"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 150 40)
+		(size 90 40)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "56846023-9886-5556-a0a7-6c08a62cbe79")
+		(property "Sheetname" "2_PMIC"
+			(at 150 39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "2_PMIC.kicad_sch"
+			(at 150 81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.5 1.5)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "FPGA_Camera_Main"
+				(path "/4171f7b9-6689-56e7-a4da-7bb15163d561"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 150 110)
+		(size 90 40)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "8e0754e3-32fb-51fd-b900-0274c05c94ab")
+		(property "Sheetname" "5_FPGA"
+			(at 150 109 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "5_FPGA.kicad_sch"
+			(at 150 151 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.5 1.5)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "FPGA_Camera_Main"
+				(path "/4171f7b9-6689-56e7-a4da-7bb15163d561"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 270 110)
+		(size 90 40)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "a9a4767c-acc2-5b3f-aeb2-9dfa7a76c955")
+		(property "Sheetname" "6_HighSpeed"
+			(at 270 109 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "6_HighSpeed.kicad_sch"
+			(at 270 151 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.5 1.5)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "FPGA_Camera_Main"
+				(path "/4171f7b9-6689-56e7-a4da-7bb15163d561"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 30 110)
+		(size 90 40)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "c2808ff5-9d7b-5d5d-8f38-2da9faaa9478")
+		(property "Sheetname" "4_LPDDR4"
+			(at 30 109 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "4_LPDDR4.kicad_sch"
+			(at 30 151 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.5 1.5)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "FPGA_Camera_Main"
+				(path "/4171f7b9-6689-56e7-a4da-7bb15163d561"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)
