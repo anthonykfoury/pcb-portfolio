@@ -1,6 +1,4 @@
-# Anthony Kfoury
-
-Signal Integrity and PCB Design
+# Anthony Kfoury - PCB Portfolio
 
 Electrical Engineering, University of Florida, May 2027
 
