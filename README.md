@@ -1,202 +1,303 @@
-# Anthony Kfoury - Signal Integrity and PCB Design Portfolio
+# Anthony Kfoury
 
-B.S. in Electrical Engineering, University of Florida, May 2027
+Signal Integrity and PCB Design
+
+Electrical Engineering, University of Florida, May 2027
 
 [anthonykfoury@ufl.edu](mailto:anthonykfoury@ufl.edu) | [LinkedIn](https://www.linkedin.com/in/anthony-kfoury-b43811293/)
 
-**Projects**
+- [FPGA Camera Board](#fpga-camera-board)
+- [Voice Assistant PCB](#voice-assistant-pcb)
+- [Solar Car Motor Controller](#solar-car-motor-controller)
+- [Tunable Matching Network PCB](#tunable-matching-network-pcb)
+- [Solar Panel Cleaner PCB](#solar-panel-cleaner-pcb)
+- [Electrostatic Potential Solver](#electrostatic-potential-solver)
 
-1. [FPGA and i.MX 8M Plus Object-Detection Camera Board](#1-fpga-and-imx-8m-plus-object-detection-camera-board)
-2. ["Alex" Voice Assistant PCB](#2-alex-voice-assistant-pcb)
-3. [Solar Car Motor Controller](#3-solar-car-motor-controller)
-4. [10-30 MHz Tunable Matching Network PCB](#4-10-30-mhz-tunable-matching-network-pcb)
-5. [Solar Panel Cleaner PCB](#5-solar-panel-cleaner-pcb)
-6. [Electrostatic Potential Solver](#6-electrostatic-potential-solver)
+## FPGA Camera Board
 
-## 1. FPGA and i.MX 8M Plus Object-Detection Camera Board
+Fall 2026, independent project. KiCad (LLM-assisted), openEMS, Python.
 
-| | |
-|---|---|
-| Dates | Fall 2026 |
-| Type | Independent project |
-| Tools | KiCad, openEMS, Python |
-| Status | Designed and simulated, not built yet |
+12-layer board with an Artix-7 FPGA, an i.MX 8M Plus processor, and 1 GB of LPDDR4 for real-time object detection. Designed and simulated.
 
-12-layer board with an AMD Xilinx Artix-7 FPGA (676-ball), an NXP i.MX 8M Plus processor (548-ball), 1 GB of LPDDR4, and a PMIC. It is the hardware platform for real-time object detection. I used an LLM-assisted KiCad workflow for schematic capture, BOM, layout, and simulation. The final layout has no DRC violations.
+![Board render](images/board-render.jpg)
 
-![3D render of the board](images/board-render.jpg)
+Simulated S-parameters, TDR, eye diagram, and crosstalk for each trace:
 
-### Simulation
+### SerDes, 6.25 Gb/s
 
-I simulated 87 high-speed channels for S-parameters, TDR, eye diagrams, and crosstalk. openEMS solved the trace cross-sections, the vias, and the full camera link in 3D. A Python 2D field solver was used for the rest of each route.
+<table>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/SerDes/SerDes_TX.png"><img src="fpga-object-detection-camera-board/link-plots/SerDes/SerDes_TX.png" alt="TX"></a><br>TX</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/SerDes/SerDes_RX.png"><img src="fpga-object-detection-camera-board/link-plots/SerDes/SerDes_RX.png" alt="RX"></a><br>RX</td>
+</tr>
+</table>
 
-| Link | Data rate | Loss at Nyquist | Worst reflection | P-N skew | Eye height |
-|---|---|---|---|---|---|
-| SerDes TX | 6.25 Gb/s | -1.38 dB | -12.9 dB | 0.7 ps | 87.0% |
-| SerDes RX | 6.25 Gb/s | -1.05 dB | -14.1 dB | 0.9 ps | 88.2% |
-| GMSL2 camera link | 6 Gb/s | -0.46 dB | -15.1 dB | single-ended | 95.8% |
-| PCIe Gen2, CPU to FPGA | 5 Gb/s | -0.91 dB | -14.9 dB | 0.2 ps | 88.0% |
-| PCIe Gen2, FPGA to CPU | 5 Gb/s | -1.13 dB | -13.8 dB | 4.5 ps | 80.8% |
-| USB 3.0 TX | 5 Gb/s | -1.16 dB | -11.5 dB | 4.0 ps | 84.6% |
-| USB 3.0 RX | 5 Gb/s | -0.99 dB | -13.3 dB | 0.3 ps | 87.3% |
+### PCIe Gen2, 5 Gb/s
 
-HDMI, MIPI CSI-2, and LPDDR4 results are in [link-plots](fpga-object-detection-camera-board/link-plots).
+<table>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/PCIe/PCIe_CPU_to_FPGA.png"><img src="fpga-object-detection-camera-board/link-plots/PCIe/PCIe_CPU_to_FPGA.png" alt="CPU to FPGA"></a><br>CPU to FPGA</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/PCIe/PCIe_FPGA_to_CPU.png"><img src="fpga-object-detection-camera-board/link-plots/PCIe/PCIe_FPGA_to_CPU.png" alt="FPGA to CPU"></a><br>FPGA to CPU</td>
+</tr>
+</table>
 
-### Problems found and fixed
+### Camera link (GMSL2), 6 Gb/s
 
-| Item | Before | After | Target |
-|---|---|---|---|
-| Camera link reflection | -4.3 dB | -15.1 dB | -10 dB |
-| SerDes RX reflection | -3.6 dB | -14.1 dB | -10 dB |
-| SerDes TX reflection | -6.3 dB | -12.9 dB | -10 dB |
-| SerDes RX P-N skew | 47.8 ps | 0.9 ps | 5 ps |
-| SerDes TX P-N skew | 41.8 ps | 0.7 ps | 5 ps |
-| USB 3.0 RX P-N skew | 24.6 ps | 0.3 ps | 5 ps |
-| LPDDR4 timing checks passed | 54 of 70 | 70 of 70 | all |
+<table>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/Camera/GMSL2_coax.png"><img src="fpga-object-detection-camera-board/link-plots/Camera/GMSL2_coax.png" alt="Coax"></a><br>Coax</td>
+</tr>
+</table>
 
-**Reflection:** the planes under the SMA connector pads made the impedance too low, so I opened them below the pads.
+### MIPI CSI-2, 1.5 Gb/s
 
-**Skew:** I added serpentines to match the lengths of each pair.
+<table>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/Camera/CSI_CK.png"><img src="fpga-object-detection-camera-board/link-plots/Camera/CSI_CK.png" alt="Clock"></a><br>Clock</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/Camera/CSI_D0.png"><img src="fpga-object-detection-camera-board/link-plots/Camera/CSI_D0.png" alt="Lane 0"></a><br>Lane 0</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/Camera/CSI_D1.png"><img src="fpga-object-detection-camera-board/link-plots/Camera/CSI_D1.png" alt="Lane 1"></a><br>Lane 1</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/Camera/CSI_D2.png"><img src="fpga-object-detection-camera-board/link-plots/Camera/CSI_D2.png" alt="Lane 2"></a><br>Lane 2</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/Camera/CSI_D3.png"><img src="fpga-object-detection-camera-board/link-plots/Camera/CSI_D3.png" alt="Lane 3"></a><br>Lane 3</td>
+</tr>
+</table>
 
-Before:
+### USB
 
-![Reflection, skew, and eye height before the fixes](images/links-before.png)
+<table>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/USB/USB3_SSTX.png"><img src="fpga-object-detection-camera-board/link-plots/USB/USB3_SSTX.png" alt="USB 3.0 TX"></a><br>USB 3.0 TX</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/USB/USB3_SSRX.png"><img src="fpga-object-detection-camera-board/link-plots/USB/USB3_SSRX.png" alt="USB 3.0 RX"></a><br>USB 3.0 RX</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/USB/USB2_DP.png"><img src="fpga-object-detection-camera-board/link-plots/USB/USB2_DP.png" alt="USB 2.0"></a><br>USB 2.0</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/USB/USB_OTG.png"><img src="fpga-object-detection-camera-board/link-plots/USB/USB_OTG.png" alt="USB OTG"></a><br>USB OTG</td>
+</tr>
+</table>
 
-After:
+### HDMI
 
-![Reflection, skew, and eye height after the fixes](images/links-after.png)
+<table>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/HDMI/HDMI_CK.png"><img src="fpga-object-detection-camera-board/link-plots/HDMI/HDMI_CK.png" alt="Clock"></a><br>Clock</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/HDMI/HDMI_D0.png"><img src="fpga-object-detection-camera-board/link-plots/HDMI/HDMI_D0.png" alt="Lane 0"></a><br>Lane 0</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/HDMI/HDMI_D1.png"><img src="fpga-object-detection-camera-board/link-plots/HDMI/HDMI_D1.png" alt="Lane 1"></a><br>Lane 1</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/HDMI/HDMI_D2.png"><img src="fpga-object-detection-camera-board/link-plots/HDMI/HDMI_D2.png" alt="Lane 2"></a><br>Lane 2</td>
+</tr>
+</table>
 
-### Camera link (GMSL2, 6 Gb/s)
+### Clocks, SD card, and flash
 
-openEMS model as first routed:
+<details>
+<summary>Show 11 traces</summary>
 
-![Camera link model as first routed](images/camera-link-before.png)
+<table>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/Clocks_SD_Flash/CLK100.png"><img src="fpga-object-detection-camera-board/link-plots/Clocks_SD_Flash/CLK100.png" alt="100 MHz clock"></a><br>100 MHz clock</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/Clocks_SD_Flash/CLK156.png"><img src="fpga-object-detection-camera-board/link-plots/Clocks_SD_Flash/CLK156.png" alt="156.25 MHz clock"></a><br>156.25 MHz clock</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/Clocks_SD_Flash/PCIe_CLK_CPU.png"><img src="fpga-object-detection-camera-board/link-plots/Clocks_SD_Flash/PCIe_CLK_CPU.png" alt="PCIe clock, CPU"></a><br>PCIe clock, CPU</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/Clocks_SD_Flash/PCIe_CLK_FPGA.png"><img src="fpga-object-detection-camera-board/link-plots/Clocks_SD_Flash/PCIe_CLK_FPGA.png" alt="PCIe clock, FPGA"></a><br>PCIe clock, FPGA</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/Clocks_SD_Flash/QSPI_CLK.png"><img src="fpga-object-detection-camera-board/link-plots/Clocks_SD_Flash/QSPI_CLK.png" alt="Flash clock"></a><br>Flash clock</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/Clocks_SD_Flash/SD_CLK.png"><img src="fpga-object-detection-camera-board/link-plots/Clocks_SD_Flash/SD_CLK.png" alt="SD clock"></a><br>SD clock</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/Clocks_SD_Flash/SD_CMD.png"><img src="fpga-object-detection-camera-board/link-plots/Clocks_SD_Flash/SD_CMD.png" alt="SD command"></a><br>SD command</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/Clocks_SD_Flash/SD_D0.png"><img src="fpga-object-detection-camera-board/link-plots/Clocks_SD_Flash/SD_D0.png" alt="SD data 0"></a><br>SD data 0</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/Clocks_SD_Flash/SD_D1.png"><img src="fpga-object-detection-camera-board/link-plots/Clocks_SD_Flash/SD_D1.png" alt="SD data 1"></a><br>SD data 1</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/Clocks_SD_Flash/SD_D2.png"><img src="fpga-object-detection-camera-board/link-plots/Clocks_SD_Flash/SD_D2.png" alt="SD data 2"></a><br>SD data 2</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/Clocks_SD_Flash/SD_D3.png"><img src="fpga-object-detection-camera-board/link-plots/Clocks_SD_Flash/SD_D3.png" alt="SD data 3"></a><br>SD data 3</td>
+</tr>
+</table>
 
-openEMS model with the planes opened under the SMA pad:
-
-![Camera link model with the planes opened under the SMA pad](images/camera-link-after.png)
-
-Final result:
-
-![Camera link S-parameters, TDR, and eye diagram](images/gmsl2-result.png)
-
-### SerDes RX (6.25 Gb/s)
-
-![SerDes RX S-parameters, TDR, and eye diagram](images/serdes-rx-result.png)
-
-### PCIe Gen2 (5 Gb/s)
-
-![PCIe S-parameters, TDR, eye diagram, and crosstalk](images/pcie-result.png)
+</details>
 
 ### LPDDR4
 
-One data line, with crosstalk from its neighbors:
+<details>
+<summary>Channel A, show 29 traces</summary>
 
-![LPDDR4 DQ0 S-parameters, TDR, eye diagram, and crosstalk](images/lpddr4-dq0-result.png)
+<table>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_CK_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_CK_A.png" alt="CK"></a><br>CK</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_CKE0_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_CKE0_A.png" alt="CKE0"></a><br>CKE0</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_CS0n_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_CS0n_A.png" alt="CS0n"></a><br>CS0n</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A0_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A0_A.png" alt="A0"></a><br>A0</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A1_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A1_A.png" alt="A1"></a><br>A1</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A2_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A2_A.png" alt="A2"></a><br>A2</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A3_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A3_A.png" alt="A3"></a><br>A3</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A4_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A4_A.png" alt="A4"></a><br>A4</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A5_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A5_A.png" alt="A5"></a><br>A5</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQS0_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQS0_A.png" alt="DQS0"></a><br>DQS0</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQS1_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQS1_A.png" alt="DQS1"></a><br>DQS1</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DM0_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DM0_A.png" alt="DM0"></a><br>DM0</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DM1_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DM1_A.png" alt="DM1"></a><br>DM1</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ0_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ0_A.png" alt="DQ0"></a><br>DQ0</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ1_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ1_A.png" alt="DQ1"></a><br>DQ1</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ2_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ2_A.png" alt="DQ2"></a><br>DQ2</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ3_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ3_A.png" alt="DQ3"></a><br>DQ3</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ4_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ4_A.png" alt="DQ4"></a><br>DQ4</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ5_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ5_A.png" alt="DQ5"></a><br>DQ5</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ6_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ6_A.png" alt="DQ6"></a><br>DQ6</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ7_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ7_A.png" alt="DQ7"></a><br>DQ7</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ8_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ8_A.png" alt="DQ8"></a><br>DQ8</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ9_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ9_A.png" alt="DQ9"></a><br>DQ9</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ10_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ10_A.png" alt="DQ10"></a><br>DQ10</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ11_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ11_A.png" alt="DQ11"></a><br>DQ11</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ12_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ12_A.png" alt="DQ12"></a><br>DQ12</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ13_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ13_A.png" alt="DQ13"></a><br>DQ13</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ14_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ14_A.png" alt="DQ14"></a><br>DQ14</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ15_A.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ15_A.png" alt="DQ15"></a><br>DQ15</td>
+</tr>
+</table>
 
-Delay matching, board plus package:
+</details>
 
-![LPDDR4 delay matching](images/lpddr4-timing.png)
+<details>
+<summary>Channel B, show 29 traces</summary>
 
-### Still to fix
+<table>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_CK_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_CK_B.png" alt="CK"></a><br>CK</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_CKE0_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_CKE0_B.png" alt="CKE0"></a><br>CKE0</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_CS0n_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_CS0n_B.png" alt="CS0n"></a><br>CS0n</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A0_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A0_B.png" alt="A0"></a><br>A0</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A1_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A1_B.png" alt="A1"></a><br>A1</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A2_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A2_B.png" alt="A2"></a><br>A2</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A3_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A3_B.png" alt="A3"></a><br>A3</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A4_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A4_B.png" alt="A4"></a><br>A4</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A5_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_A5_B.png" alt="A5"></a><br>A5</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQS0_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQS0_B.png" alt="DQS0"></a><br>DQS0</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQS1_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQS1_B.png" alt="DQS1"></a><br>DQS1</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DM0_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DM0_B.png" alt="DM0"></a><br>DM0</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DM1_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DM1_B.png" alt="DM1"></a><br>DM1</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ0_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ0_B.png" alt="DQ0"></a><br>DQ0</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ1_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ1_B.png" alt="DQ1"></a><br>DQ1</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ2_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ2_B.png" alt="DQ2"></a><br>DQ2</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ3_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ3_B.png" alt="DQ3"></a><br>DQ3</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ4_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ4_B.png" alt="DQ4"></a><br>DQ4</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ5_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ5_B.png" alt="DQ5"></a><br>DQ5</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ6_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ6_B.png" alt="DQ6"></a><br>DQ6</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ7_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ7_B.png" alt="DQ7"></a><br>DQ7</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ8_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ8_B.png" alt="DQ8"></a><br>DQ8</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ9_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ9_B.png" alt="DQ9"></a><br>DQ9</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ10_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ10_B.png" alt="DQ10"></a><br>DQ10</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ11_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ11_B.png" alt="DQ11"></a><br>DQ11</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ12_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ12_B.png" alt="DQ12"></a><br>DQ12</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ13_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ13_B.png" alt="DQ13"></a><br>DQ13</td>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ14_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ14_B.png" alt="DQ14"></a><br>DQ14</td>
+</tr>
+<tr>
+<td width="50%"><a href="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ15_B.png"><img src="fpga-object-detection-camera-board/link-plots/LPDDR4/DDR_DQ15_B.png" alt="DQ15"></a><br>DQ15</td>
+</tr>
+</table>
 
-- LPDDR4 clock and strobe impedance peaks at 97 ohm. The limit is 94 ohm.
-- Power rail impedance from 20 to 100 MHz is over target on VDD_SOC, VDD_ARM, and NVCC_DRAM.
+</details>
 
-### Limits of the simulation
+[KiCad files](fpga-object-detection-camera-board/kicad) | [S-parameter files](fpga-object-detection-camera-board/s-parameters)
 
-- No measurements yet, because the board is not built.
-- Drivers and receivers are ideal. No vendor IBIS models, jitter, or equalization.
-- Connectors are modeled as pad capacitance only.
+## Voice Assistant PCB
 
-### Files
+November 2026 - December 2026, individual. Altium, LTspice, ESP32, C++, Python.
 
-- [kicad](fpga-object-detection-camera-board/kicad) - schematics and layout
-- [s-parameters](fpga-object-detection-camera-board/s-parameters) - Touchstone file for each of the 87 channels
-- [link-plots](fpga-object-detection-camera-board/link-plots) - plots for each channel
-- [lpddr4-timing.csv](fpga-object-detection-camera-board/lpddr4-timing.csv) - LPDDR4 timing checks
-
-## 2. "Alex" Voice Assistant PCB
-
-| | |
-|---|---|
-| Dates | November 2026 - December 2026 |
-| Type | Individual, Junior Design Project, University of Florida |
-| Tools | Altium, LTspice, ESP32 (C++, ESP-IDF, FreeRTOS), Python, Bluetooth |
-| Status | Built and working |
-
-Prototype that responds to voice commands with pre-recorded audio and plays music using the Spotify API. The circuit was tested on a breadboard before it was designed in Altium and built.
+Responds to voice commands and plays music using the Spotify API.
 
 ![Final PCB](images/voice-assistant-photo.jpg)
 
-- An LM7805 regulator steps the 9 V input down to 5 V.
-- The ESP32 DAC output goes through a potentiometer for volume, then an audio amplifier, then the speaker.
-- The microphone runs on 5 V for a better signal-to-noise ratio. A voltage divider brings its output down to 3.3 V for the ADC.
-- Three FreeRTOS background tasks sample the microphone at 8 kHz, play audio at 44.1 kHz, and process Bluetooth data.
+![Altium layout](images/voice-assistant-layout.png)
 
-Hardware system architecture:
+[Altium files](voice-assistant-pcb/altium) | [Gerbers](voice-assistant-pcb/gerbers)
 
-![Hardware system architecture](images/voice-assistant-architecture.png)
+## Solar Car Motor Controller
 
-Final Altium board layout:
+August 2024 - August 2025, Solar Gators, team of 4. Altium.
 
-![Final Altium board layout](images/voice-assistant-layout.png)
+6-layer board that converts the 120 V battery input into SPWM to control the speed of the car's motor. I designed the pre-charge circuit and worked on the routing and layout.
 
-Files: [altium](voice-assistant-pcb/altium) (schematic and layout), [gerbers](voice-assistant-pcb/gerbers)
+![Altium layout](images/motor-controller-layout.png)
 
-## 3. Solar Car Motor Controller
+## Tunable Matching Network PCB
 
-| | |
-|---|---|
-| Dates | August 2024 - August 2025 |
-| Type | Team of 4, Solar Gators (solar car team) |
-| My part | Designed the pre-charge circuit and contributed to the routing and layout |
-| Tools | Altium |
+August 2026 - Present, RF research at the University of Florida. Altium, LTspice, C++.
 
-6-layer motor controller board that converts the 120 V battery input into sinusoidal pulse width modulation (SPWM) to control the speed of the car's motor.
+4-layer, 10-30 MHz board with a tunable matching network and RF power detector.
 
-The board includes buck converters, an MCU, a CAN driver, MOSFETs and gate drivers, temperature sensors, op amps for the Hall effect sensors, and a pre-charge circuit.
+## Solar Panel Cleaner PCB
 
-![Motor controller board layout](images/motor-controller-layout.png)
+August 2026 - Present, Integrated Product and Process Design with NextEra Energy, team of 7. Altium.
 
-## 4. 10-30 MHz Tunable Matching Network PCB
+Board with power conversion, motor drivers, sensors, and a microcontroller.
 
-| | |
-|---|---|
-| Dates | August 2026 - Present |
-| Type | RF Research Assistant, University of Florida |
-| Tools | Altium, LTspice, C++ |
-| Status | In progress |
+## Electrostatic Potential Solver
 
-- Low-power, 4-layer PCB with a tunable matching network and an RF power detector.
-- AC simulations in LTspice to choose the matching topology and calculate losses.
-- Embedded C++ to analyze power transfer efficiency and adjust the impedance matching.
+November 2026 - December 2026, individual. MATLAB, built on course code by Robert Moore.
 
-## 5. Solar Panel Cleaner PCB
+Solves for the potential inside a conducting cube.
 
-| | |
-|---|---|
-| Dates | August 2026 - Present |
-| Type | Team of 7, Integrated Product and Process Design, University of Florida and NextEra Energy |
-| Tools | Altium |
-| Status | In progress |
-
-Custom PCB with power conversion circuits, motor drivers, sensors, and a microcontroller for a product that cleans solar panels.
-
-## 6. Electrostatic Potential Solver
-
-| | |
-|---|---|
-| Dates | November 2026 - December 2026 |
-| Type | Individual, Electromagnetic Fields and Applications, University of Florida |
-| Tools | MATLAB |
-
-3D finite-difference solver for the potential inside a conducting cube, given the wall voltages and the charges inside. The cube is divided into a grid of points and updated until the change between iterations is below a set threshold. Built on course code by Robert Moore.
-
-With a 1 V top face and the other faces grounded, it converged to within 1% average error of the analytical solution.
-
-![Analytical solution on top, numerical solution on the bottom](images/potential-analytical-vs-numerical.png)
-
-With a 150 nC charge added at (0.25, 0.25, 0.25), it converged in 6,952 iterations.
-
-![Potential with a 150 nC point charge](images/potential-point-charge.png)
+![Potential with a point charge inside the cube](images/potential-point-charge.png)
