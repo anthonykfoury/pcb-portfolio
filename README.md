@@ -1,4 +1,4 @@
-# Anthony Kfoury - Signal Integrity Portfolio
+# Anthony Kfoury - Signal Integrity and PCB Design Portfolio
 
 B.S. in Electrical Engineering, University of Florida, May 2027
 
@@ -7,7 +7,11 @@ B.S. in Electrical Engineering, University of Florida, May 2027
 **Projects**
 
 1. [FPGA and i.MX 8M Plus Object-Detection Camera Board](#1-fpga-and-imx-8m-plus-object-detection-camera-board)
-2. [Electrostatic Potential Solver](#2-electrostatic-potential-solver)
+2. ["Alex" Voice Assistant PCB](#2-alex-voice-assistant-pcb)
+3. [Solar Car Motor Controller](#3-solar-car-motor-controller)
+4. [10-30 MHz Tunable Matching Network PCB](#4-10-30-mhz-tunable-matching-network-pcb)
+5. [Solar Panel Cleaner PCB](#5-solar-panel-cleaner-pcb)
+6. [Electrostatic Potential Solver](#6-electrostatic-potential-solver)
 
 ## 1. FPGA and i.MX 8M Plus Object-Detection Camera Board
 
@@ -112,7 +116,74 @@ Delay matching, board plus package:
 - [link-plots](fpga-object-detection-camera-board/link-plots) - plots for each channel
 - [lpddr4-timing.csv](fpga-object-detection-camera-board/lpddr4-timing.csv) - LPDDR4 timing checks
 
-## 2. Electrostatic Potential Solver
+## 2. "Alex" Voice Assistant PCB
+
+| | |
+|---|---|
+| Dates | November 2026 - December 2026 |
+| Type | Individual, Junior Design Project, University of Florida |
+| Tools | Altium, LTspice, ESP32 (C++, ESP-IDF, FreeRTOS), Python, Bluetooth |
+| Status | Built and working |
+
+Prototype that responds to voice commands with pre-recorded audio and plays music using the Spotify API. The circuit was tested on a breadboard before it was designed in Altium and built.
+
+![Final PCB](images/voice-assistant-photo.jpg)
+
+- An LM7805 regulator steps the 9 V input down to 5 V.
+- The ESP32 DAC output goes through a potentiometer for volume, then an audio amplifier, then the speaker.
+- The microphone runs on 5 V for a better signal-to-noise ratio. A voltage divider brings its output down to 3.3 V for the ADC.
+- Three FreeRTOS background tasks sample the microphone at 8 kHz, play audio at 44.1 kHz, and process Bluetooth data.
+
+Hardware system architecture:
+
+![Hardware system architecture](images/voice-assistant-architecture.png)
+
+Final Altium board layout:
+
+![Final Altium board layout](images/voice-assistant-layout.png)
+
+Files: [altium](voice-assistant-pcb/altium) (schematic and layout), [gerbers](voice-assistant-pcb/gerbers)
+
+## 3. Solar Car Motor Controller
+
+| | |
+|---|---|
+| Dates | August 2024 - August 2025 |
+| Type | Team of 4, Solar Gators (solar car team) |
+| My part | Designed the pre-charge circuit and contributed to the routing and layout |
+| Tools | Altium |
+
+6-layer motor controller board that converts the 120 V battery input into sinusoidal pulse width modulation (SPWM) to control the speed of the car's motor.
+
+The board includes buck converters, an MCU, a CAN driver, MOSFETs and gate drivers, temperature sensors, op amps for the Hall effect sensors, and a pre-charge circuit.
+
+![Motor controller board layout](images/motor-controller-layout.png)
+
+## 4. 10-30 MHz Tunable Matching Network PCB
+
+| | |
+|---|---|
+| Dates | August 2026 - Present |
+| Type | RF Research Assistant, University of Florida |
+| Tools | Altium, LTspice, C++ |
+| Status | In progress |
+
+- Low-power, 4-layer PCB with a tunable matching network and an RF power detector.
+- AC simulations in LTspice to choose the matching topology and calculate losses.
+- Embedded C++ to analyze power transfer efficiency and adjust the impedance matching.
+
+## 5. Solar Panel Cleaner PCB
+
+| | |
+|---|---|
+| Dates | August 2026 - Present |
+| Type | Team of 7, Integrated Product and Process Design, University of Florida and NextEra Energy |
+| Tools | Altium |
+| Status | In progress |
+
+Custom PCB with power conversion circuits, motor drivers, sensors, and a microcontroller for a product that cleans solar panels.
+
+## 6. Electrostatic Potential Solver
 
 | | |
 |---|---|
